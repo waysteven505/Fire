@@ -1,0 +1,70 @@
+from fpdf import FPDF
+import os
+
+# Sample cleaned-up inventory data structured by compartments
+inventory_data = {
+    "Cab": [
+        ("Map Book", 1),
+        ("Flashlights", 2),
+        ("Portable Radios", 3)
+    ],
+    "Engineer Compartment": [
+        ("Spanner Wrenches", 4),
+        ("Hydrant Wrench", 1),
+        ("Nozzle Tips", 2)
+    ],
+    "Medical Compartment": [
+        ("Trauma Bag", 1),
+        ("Oxygen Tank", 1),
+        ("AED", 1)
+    ]
+}
+
+# Create PDF
+pdf = FPDF()
+pdf.set_auto_page_break(auto=True, margin=15)
+pdf.add_page()
+
+# Register fonts
+pdf.add_font('NotoSans', '', '/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf', uni=True)
+pdf.add_font('NotoSans', 'B', '/usr/share/fonts/truetype/noto/NotoSans-Bold.ttf', uni=True)
+pdf.set_font('NotoSans', 'B', 16)
+
+# Header Section
+pdf.cell(0, 10, 'Fire Engine 11 Equipment Inventory Checklist', ln=True, align='C')
+pdf.ln(5)
+pdf.set_font('NotoSans', '', 12)
+pdf.cell(0, 10, 'License Plate Number: ______________________', ln=True)
+pdf.cell(0, 10, 'Engine Information: _________________________', ln=True)
+pdf.ln(5)
+
+# Month/Year Selection
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+years = ["2025", "2026", "2027"]
+pdf.set_font('NotoSans', 'B', 12)
+pdf.cell(0, 10, 'Select Month and Year:', ln=True)
+pdf.set_font('NotoSans', '', 11)
+
+for year in years:
+    pdf.cell(0, 8, f"{year}: " + "  ".join([f"({month})" for month in months]), ln=True)
+pdf.ln(5)
+
+# Inventory Tables
+pdf.set_font('NotoSans', 'B', 14)
+for compartment, items in inventory_data.items():
+    pdf.cell(0, 10, f"{compartment}", ln=True)
+    pdf.set_font('NotoSans', 'B', 11)
+    pdf.cell(80, 8, "Item", border=1)
+    pdf.cell(20, 8, "Qty", border=1)
+    pdf.cell(80, 8, "Remarks", border=1, ln=True)
+    pdf.set_font('NotoSans', '', 11)
+    for item, qty in items:
+        pdf.cell(80, 8, item, border=1)
+        pdf.cell(20, 8, str(qty), border=1)
+        pdf.cell(80, 8, "", border=1, ln=True)
+    pdf.ln(5)
+
+# Save PDF
+output_path = "/mnt/data/Fire_Engine_11_Inventory_Checklist.pdf"
+pdf.output(output_path)
+print(f"Checklist PDF saved to {output_path}")
